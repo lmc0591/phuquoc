@@ -90,6 +90,16 @@
   .pb.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   .pb:active { transform: scale(.94); }
 
+  /* 다음 장소로 가는 방법 */
+  .tl > li.go { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 2px 0; padding: 8px 10px; border-radius: 12px; background: #f3f7fb; border: 1px dashed #c9d7e6; font-size: 14.5px; line-height: 1.45; color: var(--sub); }
+  .go .gi { flex: none; font-size: 16px; }
+  .go .gt { flex: 1 1 170px; }
+  .go .gt b { color: var(--ink); font-weight: 800; }
+  .go .gl { display: flex; gap: 6px; flex: none; margin-left: auto; }
+  .go .gl a { font-size: 13.5px; font-weight: 800; color: var(--pri); text-decoration: none; background: #fff; border: 1px solid #c9d7e6; border-radius: 8px; padding: 4px 9px; white-space: nowrap; }
+  .go .gl a:active { transform: scale(.95); }
+  .hint { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #fffaf0; border: 1px solid #f1e3c2; font-size: 15px; line-height: 1.55; }
+
   /* 사진 */
   .tl > li.ph { display: block; padding: 0 0 12px; }
   .phbox { border-radius: 16px; overflow: hidden; background: #f3f6f8; border: 1px solid var(--line); }
@@ -185,7 +195,7 @@
     <div class="share-btns"><button type="button" class="sb1" id="shareBtn">📤 링크 공유하기</button><button type="button" class="sb2" id="saveBtn">💾 이미지 저장</button></div>
     <p class="tip">저장이 안 되면 이미지를 눌러 크게 연 뒤 <b>길게 눌러</b> "이미지 저장"을 눌러 주세요.</p>
   </section>
-  <p class="foot">※ 시간은 모두 현지 시각이에요 (푸꾸옥은 한국보다 2시간 느려요)<br />※ 요금과 운영 시간은 예약할 때 달라질 수 있어요<br />※ '참고 사진'이라고 적힌 사진은 실제 장소가 아니라 비슷한 분위기의 사진이에요</p>
+  <p class="foot">※ 시간은 모두 현지 시각이에요 (푸꾸옥은 한국보다 2시간 느려요)<br />※ 이동 시간·거리는 구글 지도 기준이에요 (평상시 교통 · 2026-12-08 조회). 그랩은 차로 걸리는 시간이고, 기다리는 시간은 빠져 있어요<br />※ 요금과 운영 시간은 예약할 때 달라질 수 있어요<br />※ '참고 사진'이라고 적힌 사진은 실제 장소가 아니라 비슷한 분위기의 사진이에요</p>
 </main>
 
 <button type="button" class="bgm-btn" id="bgmBtn" aria-label="배경음악 켜기/끄기">🎵 음악 켜기</button>
@@ -272,64 +282,107 @@
 
   /* ---------- 일정 ----------
      t 시각 · h 할 일 · d 설명(여러 줄이면 배열) · menu 메뉴 · ph 사진 · mq [지도 이름, 검색어]
-     cmp 선택지 비교: pts 앞에 '!' = 주황(장점·주의), '+' = 초록(메뉴) */
+     go 이 일정까지 오는 방법: i 아이콘 · b 수단·시간 · t 거리·구간 · l [[버튼 글자, 출발, 도착, walking|driving]]
+     cmp 선택지 비교: pts 앞에 '!' = 주황(장점·주의), '+' = 초록(메뉴)
+     이동 시간: 구글 지도 기준 (평상시 교통, 2026-12-08 조회) */
+  var P = {
+    R: "Best Western Premier Sonasea Phu Quoc", AIR: "Phu Quoc International Airport",
+    OK: "OK Bistro Phu Quoc", LOLO: "Lolo Bakery Phu Quoc", K39: "39K Seafood BBQ Phu Quoc",
+    SAF: "Vinpearl Safari Phu Quoc", BANGO: "BANGO Banh Mi Sonasea Phu Quoc", KKS: "KingKong Mart Sonasea Phu Quoc",
+    LAON: "LAONSPA & NAIL Phu Quoc", MRS: "Mr Seafood Sonasea Phu Quoc", SEN: "Nha Hang Sen Sonasea Phu Quoc",
+    PEAK: "PEAKTIME Lounge Phu Quoc", MEO: "Meo Kitchen Phu Quoc", KK: "KingKong Mart Duong Dong Phu Quoc",
+    ANBA: "An Ba Coffee Phu Quoc", OCSEN: "OCSEN Beach Bar Phu Quoc", DINH: "Dinh Cau Phu Quoc",
+    NM: "Phu Quoc Night Market", RAKHOI: "Ra Khoi Phu Quoc", YUMI: "Yumi Spa Phu Quoc"
+  };
+  function W(b, t, o, d) { return { i: "🚶", b: b, t: t, l: [["길찾기", o, d, "walking"]] }; }
+  function IN(t) { return { i: "🏨", b: "리조트 안", t: t }; }
   var DAYS = [
     { tag: "DAY 1 · 3/12(금)", c: "d1", sum: "도착 · 오케이 비스트로 · 폼 파티 · 야시장", items: [
       { t: "06:25", h: "인천 T1 출발", d: "썬푸꾸옥 9G457 · 직항 6시간", ph: "pq_plane" },
-      { t: "10:25", h: "푸꾸옥 공항 도착 & 입국 수속", ph: "pq_airport" },
-      { t: "11:15", h: "리조트 이동 & 짐 보관", d: "소나시 무료 공항 셔틀 15분 · 24시간 전 메일 예약 or 그랩 7인승", ph: "pq_resort", mq: ["소나시 리조트", "Best Western Premier Sonasea Phu Quoc"] },
-      { t: "12:00", h: "점심 · 오케이 비스트로", menu: "쌀국수 · 볶음밥 · 반쎄오 · 모닝글로리 · 해산물볶음국수", ph: "pq_pho+pq_banhxeo", mq: ["오케이 비스트로", "OK Bistro Phu Quoc"] },
-      { t: "13:30", h: "후식 · 로로베이커리 앤 카페", d: "에어컨 실내 휴식", menu: "생망고빙수", ph: "pq_bingsu", mq: ["로로베이커리", "Lolo Bakery Phu Quoc"] },
-      { t: "15:00", h: "객실 체크인 & 수영복 환복", ph: "pq_room" },
-      { t: "15:30", h: "리조트 수영 · 300m 라군풀 & 키즈풀", d: "운영 07:00~19:00", ph: "pq_lagoon" },
-      { t: "16:00", h: "리조트 폼 파티", d: "매주 금요일 16:00~18:00 · 해변 앞 풀장" },
-      { t: "17:30", h: "리조트 프라이빗 비치 산책 & 노을", ph: "pq_sunset" },
-      { t: "18:30", h: "저녁 · 소나시 야시장 39K Seafood & BBQ", d: "입구 오른쪽", menu: "새우구이 · 오징어튀김 · 스무디", ph: "pq_bbq+pq_squid", mq: ["39K Seafood & BBQ", "39K Seafood BBQ Sonasea Phu Quoc"] }
-    ] },
+      { go: { i: "✈️", b: "비행 약 6시간", t: "인천 → 푸꾸옥 직항 · 기내식" },
+        t: "10:25", h: "푸꾸옥 공항 도착 & 입국 수속", ph: "pq_airport" },
+      { go: { i: "🚐", b: "무료 셔틀 약 15분", t: "또는 그랩 7인승 차로 약 20분 · 7.8km", l: [["길찾기", P.AIR, P.R, "driving"]] },
+        t: "11:15", h: "리조트 이동 & 짐 보관", d: "소나시 무료 공항 셔틀 15분 · 24시간 전 메일 예약 or 그랩 7인승", ph: "pq_resort", mq: ["소나시 리조트", P.R] },
+      { go: W("도보 3분", "210m · 리조트 → 오케이 비스트로", P.R, P.OK),
+        t: "12:00", h: "점심 · 오케이 비스트로", menu: "쌀국수 · 볶음밥 · 반쎄오 · 모닝글로리 · 해산물볶음국수", ph: "pq_pho+pq_banhxeo", mq: ["오케이 비스트로", P.OK] },
+      { go: W("도보 5분", "350m · 오케이 비스트로 → 로로베이커리", P.OK, P.LOLO),
+        t: "13:30", h: "후식 · 로로베이커리 앤 카페", d: "에어컨 실내 휴식", menu: "생망고빙수", ph: "pq_bingsu", mq: ["로로베이커리", P.LOLO] },
+      { go: W("도보 7분", "550m · 로로베이커리 → 리조트", P.LOLO, P.R),
+        t: "15:00", h: "객실 체크인 & 수영복 환복", ph: "pq_room" },
+      { go: IN("객실 → 라군풀"),
+        t: "15:30", h: "리조트 수영 · 300m 라군풀 & 키즈풀", d: "운영 07:00~19:00", ph: "pq_lagoon" },
+      { go: IN("라군풀 → 해변 앞 메인 풀장"),
+        t: "16:00", h: "리조트 폼 파티", d: "매주 금요일 16:00~18:00 · 해변 앞 풀장" },
+      { go: IN("풀장 → 프라이빗 비치"),
+        t: "17:30", h: "리조트 프라이빗 비치 산책 & 노을", ph: "pq_sunset" },
+      { go: W("도보 8분", "600m · 리조트 → 소나시 야시장 39K", P.R, P.K39),
+        t: "18:30", h: "저녁 · 소나시 야시장 39K Seafood & BBQ", d: "입구 오른쪽", menu: "새우구이 · 오징어튀김 · 스무디", ph: "pq_bbq+pq_squid", mq: ["39K Seafood & BBQ", P.K39] }
+    ], end: W("도보 8분", "600m · 식사 후 리조트로 복귀", P.K39, P.R) },
     { tag: "DAY 2 · 3/13(토)", c: "d2", sum: "사파리 · 방고 · 키즈클럽 · 마사지/네일 · 야시장 · 불쇼", items: [
       { t: "07:30", h: "리조트 조식 · 에센스 레스토랑", d: "리조트동 1층 로비 옆 · 06:00~10:30", ph: "buffet" },
-      { t: "09:00", h: "기사 포함 프라이빗 반일 렌터카 탑승", d: "4인승 6시간 · 약 59,400원 · 사전 예약 필수" },
-      { t: "10:00", h: "빈펄 사파리 + VIP 투어", d: "기린 먹이주기 등", ph: "pq_safari+pq_giraffe", mq: ["빈펄 사파리", "Vinpearl Safari Phu Quoc"] },
-      { t: "13:15", h: "점심 · 방고(BANGO)", d: "도보 5분 · 에어컨", menu: "직화돼지 숯불BBQ 반미 · 골든에그 반미 · 망고빙수", mq: ["방고", "BANGO Banh Mi Sonasea Phu Quoc"] },
-      { t: "14:20", h: "킹콩마트 소나시점", d: "도보 5분 · 숙소용 과자·간식·물·맥주 구매 → 객실 짐 보관", ph: "pq_mart", mq: ["킹콩마트 소나시점", "KingKong Mart Sonasea Phu Quoc"] },
-      { t: "15:00", h: "니모 키즈클럽 후 라군풀 수영", d: "1층 로비층 · 08:30~16:00 마감 · 무료 · 볼풀/미끄럼틀/색칠", ph: "pq_kids+pq_lagoon" },
-      { t: "17:15", h: "마사지 · 라온 스파", d: "야시장 안쪽 · 리조트 도보 4분 · 09:00~22:00 · 키즈 살롱+무료 볼풀", ph: "pq_massage", mq: ["라온 스파", "Raon Spa Sonasea Phu Quoc"] },
+      { go: IN("로비에서 기사님 픽업"),
+        t: "09:00", h: "기사 포함 프라이빗 반일 렌터카 탑승", d: "4인승 6시간 · 약 59,400원 · 사전 예약 필수" },
+      { go: { i: "🚗", b: "렌터카 약 57분", t: "38.8km · 리조트 → 빈펄 사파리", l: [["길찾기", P.R, P.SAF, "driving"]] },
+        t: "10:00", h: "빈펄 사파리 + VIP 투어", d: "기린 먹이주기 등", ph: "pq_safari+pq_giraffe", mq: ["빈펄 사파리", P.SAF] },
+      { go: { i: "🚗", b: "렌터카 약 58분", t: "38.3km · 사파리 → 방고 앞 하차", l: [["길찾기", P.SAF, P.BANGO, "driving"]] },
+        t: "13:15", h: "점심 · 방고(BANGO)", d: "에어컨", menu: "직화돼지 숯불BBQ 반미 · 골든에그 반미 · 망고빙수", mq: ["방고", P.BANGO] },
+      { go: W("도보 1분", "33m · 방고 바로 옆", P.BANGO, P.KKS),
+        t: "14:20", h: "킹콩마트 소나시점", d: "숙소용 과자·간식·물·맥주 구매 → 객실 짐 보관", ph: "pq_mart", mq: ["킹콩마트 소나시점", P.KKS] },
+      { go: W("도보 7분", "550m · 킹콩마트 → 리조트", P.KKS, P.R),
+        t: "15:00", h: "니모 키즈클럽 후 라군풀 수영", d: "1층 로비층 · 08:30~16:00 마감 · 무료 · 볼풀/미끄럼틀/색칠", ph: "pq_kids+pq_lagoon" },
+      { go: W("도보 4분", "300m · 리조트 → 라온 스파", P.R, P.LAON),
+        t: "17:15", h: "마사지 · 라온 스파", d: "야시장 안쪽 · 리조트 도보 4분 · 09:00~22:00 · 키즈 살롱+무료 볼풀", ph: "pq_massage", mq: ["라온 스파", P.LAON] },
       { cmp: "네일 선택지 · 한눈에 비교", opts: [
-        { tag: "선택 A", name: "라온 네일", pts: ["라온 스파와 한곳", "!마사지 동시 예약 시 추가 10% 할인", "키즈살롱(볼풀) 아기 교대 편함"], mq: "Raon Nail Sonasea Phu Quoc" },
+        { tag: "선택 A", name: "라온 네일", pts: ["라온 스파와 한곳", "!마사지 동시 예약 시 추가 10% 할인", "키즈살롱(볼풀) 아기 교대 편함"], mq: P.LAON },
         { tag: "선택 B", name: "네일비치 (Sonasea점)", pts: ["리조트 도보 7분", "트렌디 디자인 & 키즈네일(만 10세 이하 25만 동) 다양", "!최대 20% 할인"], mq: "Nail Beach Sonasea Phu Quoc" }
       ] },
-      { t: "18:45", h: "저녁 · 소나시 야시장 식당", ph: "pq_market", mq: ["소나시 야시장", "Sonasea Night Market Phu Quoc"] },
+      { go: { i: "🚶", b: "도보 3분", t: "210m · 라온 스파 → 두 식당 모두", l: [["A 길찾기", P.LAON, P.MRS, "walking"], ["B 길찾기", P.LAON, P.SEN, "walking"]] },
+        t: "18:45", h: "저녁 · 소나시 야시장 식당", ph: "pq_market", mq: ["소나시 야시장", "Sonasea Night Market Phu Quoc"] },
       { cmp: "식당 선택지 · 한눈에 비교", opts: [
-        { tag: "선택 A", name: "미스터 씨푸드", pts: ["야시장 초입 왼쪽", "!에어컨 실내", "+마늘버터 새우·가리비 치즈구이·오징어튀김·볶음밥", "!김치·망고 무료 서비스"], mq: "Mr Seafood Sonasea Phu Quoc" },
-        { tag: "선택 B", name: "냐항센(SEN)", pts: ["야시장 입구 · 로컬 분위기", "+보일링 씨푸드(새우)·새우 치즈구이·분짜·해산물볶음밥", "!세금 8% 별도"], mq: "Nha Hang Sen Sonasea Phu Quoc" }
+        { tag: "선택 A", name: "미스터 씨푸드", pts: ["야시장 초입 왼쪽", "!에어컨 실내", "+마늘버터 새우·가리비 치즈구이·오징어튀김·볶음밥", "!김치·망고 무료 서비스"], mq: P.MRS },
+        { tag: "선택 B", name: "냐항센(SEN)", pts: ["야시장 입구 · 로컬 분위기", "+보일링 씨푸드(새우)·새우 치즈구이·분짜·해산물볶음밥", "!세금 8% 별도"], mq: P.SEN }
       ] },
-      { t: "20:00", h: "해변 불쇼 관람 · 소나시 비치 바", d: "리조트 앞 백사장 · 화~일 20:00~20:30 · 관람 무료", ph: "pq_fire" },
-      { t: "20:30", h: "객실 복귀 후 킹콩마트 간식 먹으며 마무리" }
+      { go: W("도보 7분", "450m · 야시장 → 리조트 해변", P.MRS, P.R),
+        t: "20:00", h: "해변 불쇼 관람 · 소나시 비치 바", d: "리조트 앞 백사장 · 화~일 20:00~20:30 · 관람 무료", ph: "pq_fire" },
+      { go: IN("비치 바 → 객실"),
+        t: "20:30", h: "객실 복귀 후 킹콩마트 간식 먹으며 마무리" }
     ] },
     { tag: "DAY 3 · 3/14(일)", c: "d3", sum: "피크타임 짐 보관 · 메오 · 킹콩 · 안바/옥센 · 딘까우 · 야시장 · 라커이 · 귀국", items: [
       { t: "07:30", h: "리조트 조식 · 에센스 레스토랑", d: "06:00~10:30 · 리조트동 1층 로비 옆", ph: "buffet" },
-      { t: "09:00", h: "리조트 마지막 수영 & 객실 짐 정리", d: "~11:00", ph: "pq_lagoon" },
-      { t: "12:00", h: "체크아웃 → 즈엉동 피크타임 라운지 이동 & 무료 짐 보관", d: ["그랩 7인승 24분 · 킹콩마트 도보 1분", "매일 06:00~22:00 · 카톡 사전 확인"], mq: ["피크타임 라운지", "피크타임 라운지 푸꾸옥"] },
-      { t: "12:30", h: "점심 · 메오 키친", d: "도보 5분 · 에어컨", menu: "쌀국수 · 돼지떡갈비꼬치 · 반쎄오 · 모닝글로리", ph: "pq_nem+pq_pho", mq: ["메오 키친", "Meo Kitchen Phu Quoc"] },
-      { t: "13:45", h: "킹콩마트 본점", d: "도보 5분 · 집에 사 갈 기념품·건망고·과자·후추/소금·생필품 쇼핑", ph: "pq_mart", mq: ["킹콩마트 본점", "KingKong Mart Duong Dong Phu Quoc"] },
-      { t: "15:00", h: "카페/바 휴식", d: "도보 2~8분 · 안바↔옥센 도보 8분 거리", ph: "pq_cafe+pq_ddsun" },
+      { go: IN("조식 → 라군풀"),
+        t: "09:00", h: "리조트 마지막 수영 & 객실 짐 정리", d: "~11:00", ph: "pq_lagoon" },
+      { go: { i: "🚕", b: "그랩 7인승 약 19분", t: "8.7km · 리조트 → 즈엉동 피크타임 라운지", l: [["길찾기", P.R, P.PEAK, "driving"]] },
+        t: "12:00", h: "체크아웃 → 즈엉동 피크타임 라운지 이동 & 무료 짐 보관", d: ["킹콩마트 본점 바로 옆 (도보 1분)", "매일 06:00~22:00 · 카톡 사전 확인"], mq: ["피크타임 라운지", P.PEAK] },
+      { go: W("도보 7분", "500m · 피크타임 → 메오 키친", P.PEAK, P.MEO),
+        t: "12:30", h: "점심 · 메오 키친", d: "에어컨", menu: "쌀국수 · 돼지떡갈비꼬치 · 반쎄오 · 모닝글로리", ph: "pq_nem+pq_pho", mq: ["메오 키친", P.MEO] },
+      { go: W("도보 6분", "450m · 메오 키친 → 킹콩마트 본점", P.MEO, P.KK),
+        t: "13:45", h: "킹콩마트 본점", d: "집에 사 갈 기념품·건망고·과자·후추/소금·생필품 쇼핑", ph: "pq_mart", mq: ["킹콩마트 본점", P.KK] },
+      { go: { i: "🚶", b: "도보 4~7분", t: "안바 커피 4분 · 260m / 옥센 비치 바 7분 · 550m", l: [["A 길찾기", P.KK, P.ANBA, "walking"], ["B 길찾기", P.KK, P.OCSEN, "walking"]] },
+        t: "15:00", h: "카페/바 휴식", d: "안바↔옥센 도보 8분 거리", ph: "pq_cafe+pq_ddsun" },
       { cmp: "카페/바 선택지 · 한눈에 비교", opts: [
-        { tag: "선택 A", name: "안바 커피", pts: ["킹콩 도보 2분", "!에어컨 실내 · 아기의자", "+코코넛 커피 · 망고/키위 스무디볼"], mq: "An Ba Coffee Phu Quoc" },
-        { tag: "선택 B", name: "옥센 비치 바", pts: ["16:00 오픈", "모래놀이 · 해변 빈백", "!18:15 서향 바다 노을", "+피시앤칩스 / 감자튀김"], mq: "Oxen Beach Bar Phu Quoc" }
+        { tag: "선택 A", name: "안바 커피", pts: ["킹콩 도보 4분", "!에어컨 실내 · 아기의자", "+코코넛 커피 · 망고/키위 스무디볼"], mq: P.ANBA },
+        { tag: "선택 B", name: "옥센 비치 바", pts: ["16:00 오픈", "모래놀이 · 해변 빈백", "!18:15 서향 바다 노을", "+피시앤칩스 / 감자튀김"], mq: P.OCSEN }
       ] },
-      { t: "16:30", h: "딘까우 사원", d: "그랩 4인승 1대 12분 · 무료 · 일몰 피크 전 한적할 때 구경", ph: "pq_dinh", mq: ["딘까우 사원", "Dinh Cau Phu Quoc"] },
-      { t: "17:30", h: "즈엉동 야시장 구경", d: ["딘까우 도보 5분 · 운영 17:00~24:00", "유명 먹거리·간식: 철판(코코넛) 아이스크림 · 컷팅 망고/생과일·사탕수수 주스 · 츄츄 땅콩 · 꼬치구이 · 라탄 기념품"], ph: "pq_market+pq_icecream", mq: ["즈엉동 야시장", "Phu Quoc Night Market Duong Dong"] },
-      { t: "18:30", h: "저녁 · 라커이(Ra Khơi)", d: "야시장 도보 7분/차 2분 · 안쪽 에어컨 룸 요청", menu: "해산물볶음밥 · 모닝글로리 · 부채새우 갈릭 · 부채새우 랑메 · 오징어튀김", ph: "pq_friedrice+pq_raumuong", mq: ["라커이", "Ra Khoi Phu Quoc"] },
-      { t: "20:00", h: "자유 시간", d: "야시장 추가 산책 / 네일비치 / 유미 스파 → 아래 참고 박스 확인" },
+      { go: { i: "🚕", b: "그랩 4인승 1대", t: "안바에서 7분 · 2.8km / 옥센에서 10분 · 3.6km", l: [["A 길찾기", P.ANBA, P.DINH, "driving"], ["B 길찾기", P.OCSEN, P.DINH, "driving"]] },
+        t: "16:30", h: "딘까우 사원", d: "무료 · 일몰 피크 전 한적할 때 구경", ph: "pq_dinh", mq: ["딘까우 사원", P.DINH] },
+      { go: W("도보 7분", "500m · 딘까우 사원 → 즈엉동 야시장", P.DINH, P.NM),
+        t: "17:30", h: "즈엉동 야시장 구경", d: ["운영 17:00~24:00", "유명 먹거리·간식: 철판(코코넛) 아이스크림 · 컷팅 망고/생과일·사탕수수 주스 · 츄츄 땅콩 · 꼬치구이 · 라탄 기념품"], ph: "pq_market+pq_icecream", mq: ["즈엉동 야시장", P.NM] },
+      { go: W("도보 7분", "500m · 야시장 → 라커이 (차로는 2분)", P.NM, P.RAKHOI),
+        t: "18:30", h: "저녁 · 라커이(Ra Khơi)", d: "안쪽 에어컨 룸 요청", menu: "해산물볶음밥 · 모닝글로리 · 부채새우 갈릭 · 부채새우 랑메 · 오징어튀김", ph: "pq_friedrice+pq_raumuong", mq: ["라커이", P.RAKHOI] },
+      { go: { i: "🚕", b: "유미 스파까지 차로 3분", t: "900m · 라커이 → 유미 스파 (이용할 때)", l: [["길찾기", P.RAKHOI, P.YUMI, "driving"]] },
+        t: "20:00", h: "자유 시간", d: "야시장 추가 산책 / 네일비치 / 유미 스파 → 아래 참고 박스 확인" },
       { cmp: "스파 · 네일 이용 시 참고 · 한눈에 보기", opts: [
-        { tag: "참고 A", name: "유미 스파 (마사지+샤워+샌딩)", pts: ["라커이 차 3분 · 09:00~23:00", "!키즈 코스 있음 · 카톡 20% 할인", "!유미 스파 이용 시엔 유미 스파에 짐 보관(무료 픽업) 후 19:45 마사지+샤워", "!21:20 무료 공항 샌딩 가능 (유모차+캐리어 적재 카톡 사전 확인 · 네일 없음)"], mq: "Yumi Spa Phu Quoc" },
+        { tag: "참고 A", name: "유미 스파 (마사지+샤워+샌딩)", pts: ["라커이 차 3분 · 09:00~23:00", "!키즈 코스 있음 · 카톡 20% 할인", "!유미 스파 이용 시엔 유미 스파에 짐 보관(무료 픽업) 후 19:45 마사지+샤워", "!21:20 무료 공항 샌딩 가능 (유모차+캐리어 적재 카톡 사전 확인 · 네일 없음)"], mq: P.YUMI },
         { tag: "참고 B", name: "네일비치 여행자거리점 (네일·패디)", pts: ["킹콩마트·피크타임 라운지 도보 1분 · 라커이 차 7분", "영업 10:00~22:00", "!아기와 교대하며 네일·패디 케어 받기 좋음", "!시술 후 바로 피크타임 짐 찾아 그랩으로 공항 이동"], mq: "Nail Beach Duong Dong Phu Quoc" }
       ] },
-      { t: "21:20", h: "피크타임 라운지 짐 찾기(차 7분) → 공항 이동 → 21:40 공항 도착", d: "그랩 7인승 약 10,000~13,500원 · 15~20분", ph: "pq_airport" },
-      { t: "23:15", h: "제주항공 7C2316 푸꾸옥 출발" }
+      { go: { i: "🚕", b: "그랩 7인승", t: "라커이 → 피크타임 7분 · 3.1km → 공항 16분 · 7.6km", l: [["피크타임", P.RAKHOI, P.PEAK, "driving"], ["공항", P.PEAK, P.AIR, "driving"]] },
+        t: "21:20", h: "피크타임 라운지 짐 찾기(차 7분) → 공항 이동 → 21:40 공항 도착", d: "그랩 7인승 약 10,000~13,500원 · 15~20분", ph: "pq_airport" },
+      { go: { i: "🛂", b: "공항 안", t: "체크인 · 짐 부치기 · 출국 심사" },
+        t: "23:15", h: "제주항공 7C2316 푸꾸옥 출발" }
     ] },
     { tag: "DAY 4 · 3/15(월)", c: "d4", sum: "인천 도착 & 귀가", items: [
-      { t: "06:35", h: "인천 T1 도착 & 귀가" }
+      { go: { i: "✈️", b: "비행 약 5시간 20분", t: "푸꾸옥 → 인천 직항 (한국 시각으로 도착)" },
+        t: "06:35", h: "인천 T1 도착 & 귀가" }
     ] }
   ];
 
@@ -338,20 +391,27 @@
       o.pts.map(function (p) { var c = p[0] === "!" ? "o" : p[0] === "+" ? "g" : ""; return "<li" + (c ? ' class="' + c + '"' : "") + ">" + tm(c ? p.slice(1) : p) + "</li>"; }).join("") +
       '</ul><a class="omap" href="' + maps(o.mq) + '" target="_blank" rel="noopener">📍 지도 보기 ›</a></div>';
   }
+  function dir(o, d, m) { return "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(o) + "&destination=" + encodeURIComponent(d) + "&travelmode=" + m; }
+  function goHtml(g) {
+    return '<li class="go"><span class="gi" aria-hidden="true">' + g.i + '</span><span class="gt"><b>' + g.b + "</b> · " + g.t + "</span>" +
+      (g.l ? '<span class="gl">' + g.l.map(function (x) { return '<a href="' + dir(x[1], x[2], x[3]) + '" target="_blank" rel="noopener">' + x[0] + " ›</a>"; }).join("") + "</span>" : "") + "</li>";
+  }
   function row(it) {
     if (it.cmp) return '<li class="cmp"><h4>' + it.cmp + '</h4><div class="opts">' + it.opts.map(opt).join("") + "</div></li>";
     var d = it.d ? [].concat(it.d) : [];
-    var btn = it.ph ? '<button type="button" class="pb" data-ph="' + it.ph + '"' + (it.mq ? ' data-mq="' + it.mq[1] + '" data-ml="' + it.mq[0] + '"' : "") + ' aria-expanded="false">사진</button>'
+    var btn = it.ph ? '<button type="button" class="pb on" data-ph="' + it.ph + '"' + (it.mq ? ' data-mq="' + it.mq[1] + '" data-ml="' + it.mq[0] + '"' : "") + ' aria-expanded="true">닫기</button>'
       : it.mq ? '<a class="pb" href="' + maps(it.mq[1]) + '" target="_blank" rel="noopener">지도</a>' : "<span></span>";
-    return "<li><time>" + it.t + '</time><div><span class="im">' + tm(it.h) + "</span>" +
+    return (it.go ? goHtml(it.go) : "") + "<li><time>" + it.t + '</time><div><span class="im">' + tm(it.h) + "</span>" +
       d.map(function (x) { return '<span class="idt">' + tm(x) + "</span>"; }).join("") +
-      (it.menu ? '<div class="menu"><span>메뉴</span><div>' + it.menu + "</div></div>" : "") + "</div>" + btn + "</li>";
+      (it.menu ? '<div class="menu"><span>메뉴</span><div>' + it.menu + "</div></div>" : "") + "</div>" + btn + "</li>" +
+      (it.ph ? phHtml(it.ph, it.mq && it.mq[1], it.mq && it.mq[0]) : "");
   }
   var ARC = '<a class="arcade" href="https://lmc0591.github.io/MC_Arcade/" target="_blank" rel="noopener"><div class="joy">🕹️</div><div><b>일정 보다 지루하면? 잠깐 쉬어가요!</b><span>가족오락실에서 한 판 하고 다시 와요</span></div><div class="go"><small>OPEN</small>오락실 ▶</div></a>';
-  $("#days").innerHTML = DAYS.map(function (dd, i) {
-    return '<section class="card day" id="d' + (i + 1) + '"><div class="day-h"><span class="tag ' + dd.c + '">' + dd.tag + "</span><h3>" + dd.sum + '</h3></div><ul class="tl">' +
-      dd.items.map(row).join("") + "</ul></section>" + (i === 1 ? ARC : "");
-  }).join("");
+  $("#days").innerHTML = '<p class="hint">🧭 일정 사이 회색 줄이 <b>다음 장소로 가는 방법</b>이에요. <b>길찾기</b>를 누르면 구글 지도 길안내가 바로 열려요.</p>' +
+    DAYS.map(function (dd, i) {
+      return '<section class="card day" id="d' + (i + 1) + '"><div class="day-h"><span class="tag ' + dd.c + '">' + dd.tag + "</span><h3>" + dd.sum + '</h3></div><ul class="tl">' +
+        dd.items.map(row).join("") + (dd.end ? goHtml(dd.end) : "") + "</ul></section>" + (i === 1 ? ARC : "");
+    }).join("");
 
   /* ---------- 예약 · 준비 체크 (이 기기에 체크 저장) ---------- */
   var PREP = [
